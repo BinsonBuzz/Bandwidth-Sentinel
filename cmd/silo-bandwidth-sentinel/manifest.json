@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "plugin_id": "silo.bandwidth.sentinel",
+  "version": "0.6.7",
+  "silo_api_version": "v1",
+  "supported_platforms": [
+    {
+      "os": "linux",
+      "arch": "amd64"
+    }
+  ],
+  "name": "Bandwidth Sentinel",
+  "description": "Helps prevent remote streaming from maxing out your upload connection.\n\nHow it works:\n\nLocal streams are always excluded. Server owners and admins are also protected.\n\nSet Thresholds:\n- Mobile: Once total remote streaming reaches this Mbps threshold, new mobile streams are capped at the chosen bitrate.\n- Tablets: Once total remote streaming reaches this Mbps threshold, tablet streams are capped at the chosen bitrate.\n- Other devices: Covers web browsers and TV/streaming boxes. Once total remote streaming reaches this Mbps threshold, those streams are capped at the chosen bitrate.\n- Any rule left blank is turned off.\n\nEmergency Brake:\n- Kills the largest non-VIP or local stream every minute when this total Mbps is exceeded. When they restart the new stream will be capped according to the chosen settings.",
+  "setup_markdown": "What you need:\nAn unscoped Silo Admin API key.\n\nHow to set up:\n1. Paste your Silo Admin API Key and save your settings.\n2. Optionally enter a VIP Access Group ID if you want a specific group excluded (leave blank if not needed).\n3. Fill in any Mbps thresholds and max bitrates you want to use, save, and turn on the Scheduled task.",
+  "publisher_name": "Vanguard",
+  "publisher_url": "https://github.com/BinsonBuzz",
+  "source_url": "https://github.com/BinsonBuzz/Bandwidth-Sentinel",
+  "license_spdx": "MIT",
+  "metadata": {
+    "configuration_check": true
+  },
+  "presentation": {
+    "display_name": "Bandwidth Sentinel",
+    "summary": "Caps and controls remote streams based on chosen bandwidth limits for device types.",
+    "description_markdown": "Helps prevent remote streaming from maxing out your upload connection.\n\nHow it works:\n\nLocal streams are always excluded. Server owners and admins are also protected.\n\nSet Thresholds:\n- Mobile: Once total remote streaming reaches this Mbps threshold, new mobile streams are capped at the chosen bitrate.\n- Tablets: Once total remote streaming reaches this Mbps threshold, tablet streams are capped at the chosen bitrate.\n- Other devices: Covers web browsers and TV/streaming boxes. Once total remote streaming reaches this Mbps threshold, those streams are capped at the chosen bitrate.\n- Any rule left blank is turned off.\n\nEmergency Brake:\n- Kills the largest non-VIP or local stream every minute when this total Mbps is exceeded. When they restart the new stream will be capped according to the chosen settings.",
+    "setup_markdown": "What you need:\nAn unscoped Silo Admin API key.\n\nHow to set up:\n1. Paste your Silo Admin API Key and save your settings.\n2. Optionally enter a VIP Access Group ID if you want a specific group excluded (leave blank if not needed).\n3. Fill in any Mbps thresholds and max bitrates you want to use, save, and turn on the Scheduled task.",
+    "source_url": "https://github.com/BinsonBuzz/Bandwidth-Sentinel",
+    "publisher_name": "Vanguard",
+    "publisher_url": "https://github.com/BinsonBuzz",
+    "license_spdx": "MIT"
+  },
+  "stay_running": true,
+  "capabilities": [
+    {
+      "type": "scheduled_task.v1",
+      "id": "bandwidth-management-task",
+      "display_name": "Bandwidth Management",
+      "description": "Caps and controls remote streams based on chosen bandwidth limits for device types.",
+      "scheduled_task": {
+        "default_trigger": {
+          "type": "interval",
+          "interval_ms": 60000
+        }
+      }
+    }
+  ],
+  "global_config_schema": [
+    {
+      "key": "sentinel_connection",
+      "title": "Get Started",
+      "description": "Enter your Silo API key and set VIP access group (optional).",
+      "json_schema": "{\"type\":\"object\",\"properties\":{\"silo_api_key\":{\"type\":\"string\"},\"vip_group_id\":{\"type\":\"string\"},\"discord_webhook_url\":{\"type\":\"string\"}}}",
+      "required": false,
+      "admin_form": {
+        "fields": [
+          {
+            "key": "silo_api_key",
+            "label": "Silo API Key",
+            "description": "Unscoped Silo Admin API key.",
+            "control": "ADMIN_FORM_CONTROL_PASSWORD",
+            "placeholder": "Paste Silo Admin API key",
+            "required": false,
+            "secret": true
+          },
+          {
+            "key": "vip_group_id",
+            "label": "VIP Group ID",
+            "description": "Optional group ID for users to protect first. Leave blank if not needed.",
+            "control": "ADMIN_FORM_CONTROL_TEXT",
+            "placeholder": "Optional",
+            "required": false
+          },
+          {
+            "key": "discord_webhook_url",
+            "label": "Discord Webhook URL",
+            "description": "Optional webhook URL for alerts on threshold breaches, caps, and stream stops.",
+            "control": "ADMIN_FORM_CONTROL_PASSWORD",
+            "placeholder": "Optional",
+            "required": false,
+            "secret": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "set_thresholds",
+      "title": "Set Thresholds",
+      "description": "Set Mbps thresholds to start capping, and max capped bitrate for device types. Leave blank to disable.",
+      "json_schema": "{\"type\":\"object\",\"properties\":{\"mobile_threshold_mbps\":{\"type\":\"number\"},\"mobile_max_bitrate_kbps\":{\"type\":\"integer\"},\"tablet_threshold_mbps\":{\"type\":\"number\"},\"tablet_max_bitrate_kbps\":{\"type\":\"integer\"},\"other_threshold_mbps\":{\"type\":\"number\"},\"other_max_bitrate_kbps\":{\"type\":\"integer\"}}}",
+      "required": false,
+      "admin_form": {
+        "fields": [
+          {
+            "key": "mobile_threshold_mbps",
+            "label": "Mobile — Threshold",
+            "description": "",
+            "control": "ADMIN_FORM_CONTROL_NUMBER",
+            "required": false
+          },
+          {
+            "key": "mobile_max_bitrate_kbps",
+            "label": "Mobile — Max capped bitrate",
+            "description": "",
+            "control": "ADMIN_FORM_CONTROL_NUMBER",
+            "required": false
+          },
+          {
+            "key": "tablet_threshold_mbps",
+            "label": "Tablets — Threshold",
+            "description": "",
+            "control": "ADMIN_FORM_CONTROL_NUMBER",
+            "required": false
+          },
+          {
+            "key": "tablet_max_bitrate_kbps",
+            "label": "Tablets — Max capped bitrate",
+            "description": "",
+            "control": "ADMIN_FORM_CONTROL_NUMBER",
+            "required": false
+          },
+          {
+            "key": "other_threshold_mbps",
+            "label": "Other devices — Threshold",
+            "description": "",
+            "control": "ADMIN_FORM_CONTROL_NUMBER",
+            "required": false
+          },
+          {
+            "key": "other_max_bitrate_kbps",
+            "label": "Other devices — Max capped bitrate",
+            "description": "",
+            "control": "ADMIN_FORM_CONTROL_NUMBER",
+            "required": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "emergency_brake",
+      "title": "Emergency Brake",
+      "description": "Kills the largest non-VIP or local stream every minute when this total Mbps is exceeded.",
+      "json_schema": "{\"type\":\"object\",\"properties\":{\"kill_threshold_mbps\":{\"type\":\"number\"},\"termination_notice\":{\"type\":\"string\"}}}",
+      "required": false,
+      "admin_form": {
+        "fields": [
+          {
+            "key": "kill_threshold_mbps",
+            "label": "Threshold",
+            "description": "",
+            "control": "ADMIN_FORM_CONTROL_NUMBER",
+            "required": false
+          },
+          {
+            "key": "termination_notice",
+            "label": "Stream Termination Notice",
+            "description": "Message shown to a viewer when their stream is stopped.",
+            "control": "ADMIN_FORM_CONTROL_TEXTAREA",
+            "default_value": "The server is under heavy usage and needs to stop your high-bandwidth session so that others can view. Please restart your session, and a lower quality will be automatically selected.",
+            "rows": 3,
+            "required": false
+          }
+        ]
+      }
+    }
+  ]
+}
